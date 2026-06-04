@@ -292,8 +292,8 @@ body.light-mode .empty {color:#94a3b8;}
     <div class="section" id="f1ResBox" style="display:none"><div class="stitle"><span class="dot" style="background:#f59e0b"></span>결과</div><div id="f1SrcCard"></div><div id="f1DstCard"></div></div>
     <div class="section">
       <div class="stitle"><span class="dot" style="background:#64748b"></span>옵션</div>
-      <div class="trow"><label>그리드</label><label class="sw"><input type="checkbox" id="tGrid" checked><span class="sl"></span></label></div>
-      <div class="trow"><label>원점 축</label><label class="sw"><input type="checkbox" id="tAxes" checked><span class="sl"></span></label></div>
+      <div class="trow"><label>그리드</label><label class="sw"><input type="checkbox" class="tGrid" checked><span class="sl"></span></label></div>
+      <div class="trow"><label>원점 축</label><label class="sw"><input type="checkbox" class="tAxes" checked><span class="sl"></span></label></div>
     </div>
     <div class="section"><div class="stitle"><span class="dot" style="background:#ec4899"></span>기록 <button class="bsm" style="margin-left:auto" id="btnClearHist">삭제</button></div><div id="histList"><div class="empty">기록 없음</div></div></div>
   </div>
@@ -310,6 +310,11 @@ body.light-mode .empty {color:#94a3b8;}
       <div style="font-size:12px;color:#64748b;font-weight:600;margin:6px 0 4px">직교</div><div class="chk-grid" id="chkCart"></div>
       <div style="font-size:12px;color:#64748b;font-weight:600;margin:6px 0 4px">원통</div><div class="chk-grid" id="chkCyl"></div>
       <div style="font-size:12px;color:#64748b;font-weight:600;margin:6px 0 4px">구면</div><div class="chk-grid" id="chkSph"></div>
+    </div>
+    <div class="section">
+      <div class="stitle"><span class="dot" style="background:#64748b"></span>옵션</div>
+      <div class="trow"><label>그리드</label><label class="sw"><input type="checkbox" class="tGrid" checked><span class="sl"></span></label></div>
+      <div class="trow"><label>원점 축</label><label class="sw"><input type="checkbox" class="tAxes" checked><span class="sl"></span></label></div>
     </div>
     <div class="section" id="f2ResBox" style="display:none"><div class="stitle"><span class="dot" style="background:#f59e0b"></span>결과</div><div id="f2Result"></div></div>
   </div>
@@ -349,7 +354,11 @@ body.light-mode .empty {color:#94a3b8;}
       </div>
       <button class="btn bg" id="emCalcPt">🔍 E, D 계산 및 3D 표시</button>
     </div>
-    
+    <div class="section">
+      <div class="stitle"><span class="dot" style="background:#64748b"></span>옵션</div>
+      <div class="trow"><label>그리드</label><label class="sw"><input type="checkbox" class="tGrid" checked><span class="sl"></span></label></div>
+      <div class="trow"><label>원점 축</label><label class="sw"><input type="checkbox" class="tAxes" checked><span class="sl"></span></label></div>
+    </div>
     <div class="section" id="emResBox" style="display:none">
       <div class="stitle"><span class="dot" style="background:#f59e0b"></span>계산 결과</div>
       <div id="emResult"></div>
@@ -444,9 +453,9 @@ function init(){
 function createGrid() {
   if (gridObj) scene.remove(gridObj);
   const isLight = document.body.classList.contains('light-mode');
-  // 화이트 테마에서는 더 진한 색으로, 블랙 테마에서는 더 선명하게 조정
-  gridObj = new THREE.GridHelper(20, 20, isLight ? 0x64748b : 0x94a3b8, isLight ? 0x94a3b8 : 0x334155);
-  gridObj.visible = document.getElementById('tGrid') ? document.getElementById('tGrid').checked : true;
+  gridObj = new THREE.GridHelper(1000, 1000, isLight ? 0x64748b : 0x94a3b8, isLight ? 0x94a3b8 : 0x334155);
+  // 수정: class 기반 검색으로 변경
+  gridObj.visible = document.querySelector('.tGrid') ? document.querySelector('.tGrid').checked : true;
   scene.add(gridObj);
 }
 
@@ -455,7 +464,6 @@ function createAxes() {
   const isLight = document.body.classList.contains('light-mode');
   axesObj = new THREE.Group();
   
-  // 테마별 시인성 개선
   const cX = isLight ? 0x008800 : 0x44ff44;
   const cY = isLight ? 0xcc0000 : 0xff4444;
   const cZ = isLight ? 0x0044cc : 0x4488ff;
@@ -468,7 +476,8 @@ function createAxes() {
     new THREE.SphereGeometry(0.07,12,12),
     new THREE.MeshBasicMaterial({color: isLight ? 0x333333 : 0xffffff})
   ));
-  axesObj.visible = document.getElementById('tAxes') ? document.getElementById('tAxes').checked : true;
+  // 수정: class 기반 검색으로 변경
+  axesObj.visible = document.querySelector('.tAxes') ? document.querySelector('.tAxes').checked : true;
   scene.add(axesObj);
 }
 
@@ -556,8 +565,6 @@ function renderHist(){
   }));
 }
 document.getElementById('btnClearHist').addEventListener('click', ()=>{ f1Hist=[]; renderHist(); });
-document.getElementById('tGrid').addEventListener('change',()=>{gridObj.visible=document.getElementById('tGrid').checked});
-document.getElementById('tAxes').addEventListener('change',()=>{axesObj.visible=document.getElementById('tAxes').checked});
 
 // =========================================
 // Feature 2: Two Points 
@@ -726,7 +733,7 @@ f3PtBI('cartesian', [2,0,0]);
 // 전자기장 수식 보정 로직
 // =========================================
 function computeE(px,py,pz){
-  let Ex=0,Ey=0,Ez=0;       
+  let Ex=0,Ey=0,Ez=0;        
   let Erx=0,Ery=0,Erz=0;    
   const K_u = 8987.5517923; 
 
@@ -802,7 +809,6 @@ document.getElementById('emCalcPt').addEventListener('click',()=>{
   const cartPt=toCart(emPtSys,ptV);
   const [px,py,pz]=cartPt;
   
-  const range = 10;
   emSources.forEach((s,si)=>{
     if(s.type==='point'){
       const col=s.q>0?0xff4444:0x4488ff;
@@ -811,7 +817,7 @@ document.getElementById('emCalcPt').addEventListener('click',()=>{
       const lb=mkLbl(s.q>0?'+q':'-q',s.q>0?'#ff6666':'#66aaff',1.2);
       lb.position.copy(m2t(s.pos[0],s.pos[1],s.pos[2]+0.5));dynGroup.add(lb);
     } else if(s.type==='line'){
-      let len = range * 2;
+      let len = 2000; 
       let cz = 0;
       if(s.isInfinite === false) {
         len = Math.abs(s.z2 - s.z1);
@@ -824,13 +830,10 @@ document.getElementById('emCalcPt').addEventListener('click',()=>{
       mesh.position.copy(m2t(s.x0,s.y0,cz));
       dynGroup.add(mesh);
       
-      let lbZ = s.isInfinite === false ? s.z2 + 0.5 : range + 0.5;
+      let lbZ = s.isInfinite === false ? s.z2 + 0.5 : 10.5;
       const lb=mkLbl('λ','#f59e0b',1);lb.position.copy(m2t(s.x0,s.y0,lbZ));dynGroup.add(lb);
     } else {
-      // ----------------------------------------------------
-      // 면전하 무한 확장 보정 코드 (Wireframe Geometry 적용)
-      // ----------------------------------------------------
-      const sz = 250;
+      const sz = 2000;
       let geo = new THREE.PlaneGeometry(sz, sz, 40, 40);
       const mat = new THREE.MeshBasicMaterial({color:0x8b5cf6, transparent:true, opacity:0.25, side:THREE.DoubleSide, depthWrite:false});
       const mesh = new THREE.Mesh(geo, mat);
@@ -839,15 +842,24 @@ document.getElementById('emCalcPt').addEventListener('click',()=>{
       const wire = new THREE.LineSegments(new THREE.WireframeGeometry(geo), wireMat);
       mesh.add(wire);
       
-      if(s.plane==='z'){mesh.position.copy(m2t(0,0,s.pos));mesh.rotation.x=-PI/2}
-      else if(s.plane==='x'){mesh.position.copy(m2t(s.pos,0,0));mesh.rotation.y=PI/2}
-      else{mesh.position.copy(m2t(0,s.pos,0))}
+      const lb = mkLbl('σ','#8b5cf6',1);
+      
+      if(s.plane==='z'){
+        mesh.position.copy(m2t(0,0,s.pos));
+        mesh.rotation.x=-PI/2;
+        lb.position.copy(m2t(0,0,s.pos+0.5));
+      }
+      else if(s.plane==='x'){
+        mesh.position.copy(m2t(s.pos,0,0));
+        lb.position.copy(m2t(s.pos+0.5,0,0));
+      }
+      else{
+        mesh.position.copy(m2t(0,s.pos,0));
+        mesh.rotation.y=PI/2;
+        lb.position.copy(m2t(0,s.pos+0.5,0));
+      }
       
       dynGroup.add(mesh);
-      
-      const lb = mkLbl('σ','#8b5cf6',1);
-      // 라벨이 시야 밖으로 나가지 않도록 평면 근처 적절한 곳에 배치
-      lb.position.copy(mesh.position.clone().add(new THREE.Vector3(0,.5,0)));
       dynGroup.add(lb);
     }
   });
@@ -920,7 +932,7 @@ document.getElementById('emCalcPt').addEventListener('click',()=>{
 });
 
 // =========================================
-// Navigation
+// Navigation 및 옵션 동기화
 // =========================================
 function showP(id){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active')}
 
@@ -935,20 +947,36 @@ function showP(id){document.querySelectorAll('.panel').forEach(p=>p.classList.re
 document.getElementById('feat1').addEventListener('click',()=>{
   currentFeature=1;showP('panelF1');clearDyn();
   document.getElementById('infoBox').innerHTML='<b>좌표계 변환</b><br>좌표를 입력하세요';
-  gridObj.visible = document.getElementById('tGrid').checked;
-  axesObj.visible = document.getElementById('tAxes').checked;
+  gridObj.visible = document.querySelector('.tGrid').checked;
+  axesObj.visible = document.querySelector('.tAxes').checked;
 });
 document.getElementById('feat2').addEventListener('click',()=>{
   currentFeature=2;showP('panelF2');clearDyn();
   document.getElementById('infoBox').innerHTML='<b>두 점 관계</b><br>두 점을 입력하세요';
-  gridObj.visible = true;
-  axesObj.visible = true;
+  gridObj.visible = document.querySelector('.tGrid') ? document.querySelector('.tGrid').checked : true;
+  axesObj.visible = document.querySelector('.tAxes') ? document.querySelector('.tAxes').checked : true;
 });
 document.getElementById('feat3').addEventListener('click',()=>{
   currentFeature=3;showP('panelF3');clearDyn();
   document.getElementById('infoBox').innerHTML='<b>전기장 시각화</b><br>전하 소스를 추가하고 특정 점에서 계산하세요';
-  gridObj.visible = false;
-  axesObj.visible = true;
+  gridObj.visible = document.querySelector('.tGrid') ? document.querySelector('.tGrid').checked : true; 
+  axesObj.visible = document.querySelector('.tAxes') ? document.querySelector('.tAxes').checked : true; 
+});
+
+// 체크박스 글로벌 동기화 이벤트
+document.querySelectorAll('.tGrid').forEach(el => {
+  el.addEventListener('change', (e) => {
+    const checked = e.target.checked;
+    document.querySelectorAll('.tGrid').forEach(cb => cb.checked = checked);
+    if(gridObj) gridObj.visible = checked;
+  });
+});
+document.querySelectorAll('.tAxes').forEach(el => {
+  el.addEventListener('change', (e) => {
+    const checked = e.target.checked;
+    document.querySelectorAll('.tAxes').forEach(cb => cb.checked = checked);
+    if(axesObj) axesObj.visible = checked;
+  });
 });
 
 function setZ(d){const dir=camera.position.clone().sub(controls.target).normalize();camera.position.copy(controls.target.clone().add(dir.multiplyScalar(d)))}
